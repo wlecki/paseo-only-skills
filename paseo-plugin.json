@@ -1,0 +1,9 @@
+{
+  "id": "paseo-only-skills",
+  "name": "Paseo-only Skills",
+  "description": "Skills and instructions only for agents Paseo starts, not for the same CLI in a terminal.",
+  "icon": "images/icon.png",
+  "requirements": {
+    "paseo": ">=0.17.4"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "paseo-only-skills",
+  "version": "1.0.0",
+  "description": "Paseo plugin: Skills and instructions only for agents Paseo starts, not for the same CLI in a terminal.",
+  "keywords": [
+    "paseo",
+    "paseo-plugin",
+    "skills",
+    "agents",
+    "system-prompt"
+  ],
+  "license": "MIT",
+  "author": "Wojciech Lecki",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wlecki/paseo-only-skills.git"
+  },
+  "homepage": "https://github.com/wlecki/paseo-only-skills#readme",
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "README.md",
+    "LICENSE",
+    "index.server.ts",
+    "server/",
+    "images/icon.png"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test test/"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.17.4",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}
