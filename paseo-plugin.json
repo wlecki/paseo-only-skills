@@ -3,6 +3,11 @@
   "name": "Paseo-only Skills",
   "description": "Skills and instructions only for agents Paseo starts, not for the same CLI in a terminal.",
   "icon": "images/icon.png",
+  "media": [
+    "images/listing-cover.png",
+    "images/listing-comparison.png",
+    "images/listing-folder.png"
+  ],
   "requirements": {
     "paseo": ">=0.17.4"
   }

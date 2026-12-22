@@ -5,14 +5,26 @@ import { PLUGIN_ID, loadCwdFilter } from "./server/rollout";
 /** The open waits on this hook (30 s limit). Local file reads need far less. */
 const HOOK_TIMEOUT_MS = 5_000;
 
-function timeout(ms: number): Promise<undefined> {
-  return new Promise((resolve) => setTimeout(() => resolve(undefined), ms).unref?.());
+const TIMED_OUT = Symbol("timed out");
+
+/** Gives `work` up to `ms`. The timer is cleared either way, so finished opens leave nothing behind. */
+async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => resolve(TIMED_OUT), ms);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
  * Appends the context folder's instructions and skill list to every visible agent Paseo opens.
  * Providers that ignore appended system prompts (ACP agents) simply don't get it.
- * Any error skips this plugin's addition instead of failing the open.
+ * Any error or a read that takes too long skips this plugin's addition instead of failing the open.
  */
 export default function contribute(server: PluginServerContext) {
   const cwdAllowed = loadCwdFilter();
@@ -22,7 +34,12 @@ export default function contribute(server: PluginServerContext) {
       // History opens never run a turn. Hidden helper agents stay lean and shouldn't spawn more agents.
       if (request.purpose !== "interactive" || request.background) return;
       if (!cwdAllowed(request.cwd)) return;
-      const block = await Promise.race([buildContext(dir), timeout(HOOK_TIMEOUT_MS)]);
+      const block = await withTimeout(buildContext(dir), HOOK_TIMEOUT_MS);
+      if (block === TIMED_OUT) {
+        // The read keeps running and its result is dropped. The next open reads again.
+        console.error(`[${PLUGIN_ID}] reading ${dir} timed out after ${HOOK_TIMEOUT_MS} ms, so the context was left out this time`);
+        return;
+      }
       if (!block) return;
       return {
         ...request,

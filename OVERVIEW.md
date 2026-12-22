@@ -23,7 +23,7 @@ Both go in a `<paseo_context>` block. The folder is read each time an agent open
 
 1. In Settings → Host → Tools & prompts → Paseo skills, deselect the ones you want only in Paseo, so Paseo stops installing them.
 2. Deselecting doesn't always remove copies that are already installed. Look in your CLIs' skill folders (for example `~/.claude/skills`, `~/.agents/skills`) and delete any that are left. Otherwise terminal sessions still see them.
-3. Copy them from [getpaseo/paseo/skills](https://github.com/getpaseo/paseo/tree/main/skills) into `~/.agents/paseo/skills/`. The copies don't update with Paseo.
+3. Copy them from [getpaseo/paseo/skills](https://github.com/getpaseo/paseo/tree/main/skills), at the tag of your Paseo version, into `~/.agents/paseo/skills/`. The copies don't update with Paseo. Note the tag you copied them from: the repository README has a script that shows what changed upstream since then.
 
 ## Settings
 
@@ -39,4 +39,5 @@ Both go in a `<paseo_context>` block. The folder is read each time an agent open
 ## Limits
 
 - ACP providers (GitHub Copilot, for example) don't get anything: Paseo doesn't pass system prompts to them.
-- Installing or reloading the plugin reopens agent sessions, which can stop background work the CLI doesn't report to Paseo.
+- Installing or reloading the plugin can reopen agent sessions, which can stop background work the CLI doesn't report to Paseo.
+- If the folder can't be read within 5 seconds, the extras are left out that time and the plugin logs it. The next agent open reads the folder again.
