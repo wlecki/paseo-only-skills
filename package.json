@@ -1,6 +1,6 @@
 {
   "name": "paseo-only-skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Paseo plugin: Skills and instructions only for agents Paseo starts, not for the same CLI in a terminal.",
   "keywords": [
     "paseo",
@@ -20,6 +20,7 @@
     "paseo-plugin.json",
     "OVERVIEW.md",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "index.server.ts",
     "server/",
