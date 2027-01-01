@@ -1,5 +1,6 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { buildContext, contextDir } from "./server/context";
+import { buildContext, contextDir, readSkills } from "./server/context";
+import { commandNames, listCommands } from "./shared/commands";
 import { PLUGIN_ID, loadCwdFilter } from "./server/rollout";
 
 /** The open waits on this hook (30 s limit). Local file reads need far less. */
@@ -29,6 +30,14 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | typeof 
 export default function contribute(server: PluginServerContext) {
   const cwdAllowed = loadCwdFilter();
   const dir = contextDir();
+  // Discover commands on this host and check the active project's rollout again on submit.
+  server.handle(listCommands, async ({ cwd }) => {
+    if (cwd !== undefined && !cwdAllowed(cwd)) return [];
+    const skills = await readSkills(dir);
+    const unique = (name: string) => skills.filter((skill) => skill.name === name).length === 1;
+    return unique("paseo") ? commandNames.filter(unique) : [];
+  });
+
   return server.addHook("agent.open.before", async ({ request }) => {
     try {
       // History opens never run a turn. Hidden helper agents stay lean and shouldn't spawn more agents.

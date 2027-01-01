@@ -24,6 +24,7 @@ function tempDir(): string {
 function register(): Handler {
   let handler: Handler | undefined;
   const server = {
+    handle() {},
     addHook(name: string, fn: Handler) {
       expect(name).toBe("agent.open.before");
       handler = fn;
@@ -259,4 +260,28 @@ describe("slow or failing context read", () => {
     expect(blocksIn(second)).toEqual([BLOCK]);
     expect(request).toEqual(base);
   });
+});
+
+test("command discovery requires unique private entries and respects rollout on submit", async () => {
+  writeRollout(["/work"]);
+  let list!: (input: { cwd?: string }) => Promise<string[]>;
+  contribute({
+    handle(_contract: unknown, handler: typeof list) { list = handler; },
+    addHook() { return () => {}; },
+  } as never);
+  function skill(name: string, folder = name) {
+    const dir = path.join(contextFolder, "skills", folder);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "SKILL.md"), `---\nname: ${name}\ndescription: example\n---\n`);
+  }
+  expect(await list({})).toEqual([]);
+  skill("paseo-advisor");
+  expect(await list({})).toEqual([]);
+  skill("paseo");
+  skill("other");
+  expect(await list({})).toEqual(["paseo-advisor"]);
+  expect(await list({ cwd: "/work/project" })).toEqual(["paseo-advisor"]);
+  expect(await list({ cwd: "/workshop" })).toEqual([]);
+  skill("paseo-advisor", "duplicate");
+  expect(await list({})).toEqual([]);
 });

@@ -4,6 +4,12 @@ A [Paseo](https://paseo.sh) plugin. Gives agents that Paseo starts extra skills 
 
 See [OVERVIEW.md](OVERVIEW.md) for what it does, the folder layout and settings.
 
+## Shortcuts
+
+Version 1.2.0 requires Paseo 0.18.2 or later on the host and in the app.
+
+In an existing chat, try `/paseo-advisor review this change`, `/paseo-committee investigate this failure` or `/paseo-handoff`. The plugin queues the request in that chat. See [Slash commands](OVERVIEW.md#slash-commands) for the required private skills and supported versions.
+
 ## Develop
 
 ```bash

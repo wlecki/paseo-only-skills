@@ -27,6 +27,20 @@ Both go in a `<paseo_context>` block. The folder is read each time an agent open
 
 The plugin doesn't bundle or update these copies. The [README](https://github.com/wlecki/paseo-only-skills#check-copied-skills-after-a-paseo-update) explains how to compare them with a new Paseo release and keep your edits.
 
+## Slash commands
+
+In an existing Paseo chat, start a message with one of these commands. Add any instructions after the name.
+
+- `/paseo-handoff` hands the task to another agent.
+- `/paseo-advisor check the migration plan` asks for a second opinion.
+- `/paseo-committee compare these two designs` asks two agents to investigate.
+
+Each command needs a single private copy of its skill and the `paseo` reference. The plugin checks the folder when the client loads. Reopen the client after adding or removing a skill to refresh the menu. A plugin command takes precedence over a provider command with the same name.
+
+The plugin requires Paseo 0.18.2 or later on the host and in the app. It queues a message in the current chat asking the agent to read the private files and follow your instructions. If the host rejects the message, the plugin won't retry or interrupt the active turn.
+
+Use a text-only message. Draft chats, attachments, inline mentions and native `$` completion aren't supported. A command can appear outside a rollout folder, but the plugin checks the folder again before sending.
+
 ## Settings
 
 - `PASEO_ONLY_SKILLS_DIR` in the daemon's environment: use another folder.
@@ -34,12 +48,12 @@ The plugin doesn't bundle or update these copies. The [README](https://github.co
 
 ## What it touches
 
-- Reads the folder and `rollout.json`. Writes nothing.
+- Reads the folder and `rollout.json`. Sends the available command names to the client and leaves the files alone.
 - Adds text to the system prompt of every interactive agent Paseo opens. Background helper agents are skipped.
-- Your instructions can tell agents to do things. The plugin passes them on as written.
+- The agent provider receives the prompt block and any command arguments. When the agent reads a skill, its contents can reach the provider too.
 
 ## Limits
 
-- ACP providers (GitHub Copilot, for example) don't get anything: Paseo doesn't pass system prompts to them.
+- ACP providers such as GitHub Copilot don't receive the prompt block. A command can appear there, but the agent needs that block to find the files.
 - Installing or reloading the plugin can reopen agent sessions, which can stop background work the CLI doesn't report to Paseo.
 - If the folder can't be read within 5 seconds, the extras are left out that time and the plugin logs it. The next agent open reads the folder again.
