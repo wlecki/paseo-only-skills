@@ -1,10 +1,10 @@
 # Paseo-only Skills
 
-Gives agents that Paseo starts extra skills and instructions. The same CLI (Claude Code, Codex, Pi, ...) run in a plain terminal doesn't get them.
+Give agents extra skills and instructions in Paseo. Run the same CLI in a terminal and those extras stay out of the session.
 
 ## Do you need it?
 
-Agent CLIs read the same AGENTS.md, CLAUDE.md and skill folders wherever they run, and Paseo's own skills are installed there too. Most people are fine with that.
+Agents often read the same project instructions and skill folders in Paseo and in a terminal.
 
 Use this plugin when something only makes sense inside Paseo, like "start second opinions as Paseo agents so I can follow them in the app". In a terminal that rule points at tools that aren't there.
 
@@ -15,9 +15,9 @@ Without it nothing breaks. Agents in Paseo just don't get those extras. If you o
 It does nothing until you add files to `~/.agents/paseo`:
 
 - `instructions.md`: added to the system prompt as is (up to 32 KB).
-- `skills/<name>/SKILL.md`: listed by name, description and path. The agent reads the file itself when a task matches, so it works in any CLI that can read files.
+- `skills/<name>/SKILL.md`: listed by name, description and path. The agent needs permission to read the file when a task matches.
 
-Both go in a `<paseo_context>` block. The folder is read each time an agent opens, so edits apply without a reload.
+Both go in a `<paseo_context>` block. The plugin reads the folder each time an agent opens. Start a new chat to pick up edits if your provider keeps the original prompt on resume.
 
 ## Keep Paseo's skills out of the terminal
 
@@ -49,11 +49,15 @@ Use a text-only message. Draft chats, attachments, inline mentions and native `$
 ## What it touches
 
 - Reads the folder and `rollout.json`. Sends the available command names to the client and leaves the files alone.
-- Adds text to the system prompt of every interactive agent Paseo opens. Background helper agents are skipped.
+- Asks Paseo to add the block to the system prompt for interactive chats. It skips background agents.
 - The agent provider receives the prompt block and any command arguments. When the agent reads a skill, its contents can reach the provider too.
+
+## Compatibility
+
+The provider needs to accept extra system instructions. This varies even among providers that use ACP. In a new chat on Paseo 0.23.3, Antigravity received the skill list and read a private `SKILL.md` file.
 
 ## Limits
 
-- ACP providers such as GitHub Copilot don't receive the prompt block. A command can appear there, but the agent needs that block to find the files.
+- A command can appear even if the agent didn't get the block it needs to find the files.
 - Installing or reloading the plugin can reopen agent sessions, which can stop background work the CLI doesn't report to Paseo.
 - If the folder can't be read within 5 seconds, the extras are left out that time and the plugin logs it. The next agent open reads the folder again.

@@ -1,12 +1,14 @@
 # Paseo-only Skills
 
-A [Paseo](https://paseo.sh) plugin. Gives agents that Paseo starts extra skills and instructions from `~/.agents/paseo`, so the same CLI in a plain terminal doesn't see them.
+Give agents extra skills and instructions from `~/.agents/paseo` when you run them in [Paseo](https://paseo.sh). The same CLI in a terminal doesn't see them.
+
+The provider needs to accept extra system instructions, and the agent needs to be able to read the skill files. If a resumed chat keeps the old list, start a new one.
 
 See [OVERVIEW.md](OVERVIEW.md) for what it does, the folder layout and settings.
 
 ## Shortcuts
 
-Version 1.2.0 requires Paseo 0.18.2 or later on the host and in the app.
+Requires Paseo 0.18.2 or later on the host and in the app.
 
 In an existing chat, try `/paseo-advisor review this change`, `/paseo-committee investigate this failure` or `/paseo-handoff`. The plugin queues the request in that chat. See [Slash commands](OVERVIEW.md#slash-commands) for the required private skills and supported versions.
 

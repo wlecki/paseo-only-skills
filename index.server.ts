@@ -24,7 +24,7 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | typeof 
 
 /**
  * Appends the context folder's instructions and skill list to every visible agent Paseo opens.
- * Providers that ignore appended system prompts (ACP agents) simply don't get it.
+ * The agent sees the block only if its provider applies the added instructions.
  * Any error or a read that takes too long skips this plugin's addition instead of failing the open.
  */
 export default function contribute(server: PluginServerContext) {

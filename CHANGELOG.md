@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The listing explains when agents receive private skills and how to pick up changes in a new chat. It also covers prompt support in Antigravity.
+
 ## 1.2.0
 
 - Added `/paseo-advisor`, `/paseo-committee` and `/paseo-handoff` to existing Paseo chats with private copies of those skills and the `paseo` reference. Each command queues a request for the current agent.
